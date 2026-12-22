@@ -93,6 +93,7 @@ const INVALID = new Uint8Array([73, 78, 86, 65, 76, 73, 68, 10]);
 const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 const inputName = readdirSync(inputDir).find((name) => name.endsWith(".in"));
+if (!inputName) throw new Error(`no .in case file in ${inputDir}`);
 const input = readFileSync(join(inputDir, inputName));
 
 // The widest output per input byte is an empty line becoming
@@ -188,6 +189,12 @@ while (lineStart < input.length) {
   for (let i = lineStart; i < end; i++) {
     const byte = input[i];
     if (byte >= 48 && byte <= 57) {
+      // A line far past the brief's length cannot be a valid number;
+      // refuse it instead of overflowing the digit buffer.
+      if (count >= digits.length) {
+        bad = true;
+        break;
+      }
       digits[count++] = byte - 48;
     } else if (byte === 43) {
       // A second +, or a + with a digit before it, is INVALID.
